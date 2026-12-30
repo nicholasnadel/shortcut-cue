@@ -96,6 +96,15 @@ BarWidget {
                         }
                     }
                 }
+                RowLayout {
+                    Layout.fillWidth: true
+                    visible: root.prefs.toasts
+                    Label { text: tr.t("editToast") }
+                    ToggleSwitch {
+                        checked: root.prefs.backWord
+                        onToggled: root.service?.configure(root.prefs.guide,true,root.prefs.duration,!checked)
+                    }
+                }
                 Button {
                     Layout.fillWidth: true
                     text: tr.t(root.service?.paused ? "resume" : "try")

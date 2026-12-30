@@ -53,6 +53,19 @@ local function installGuide()
   end
 end
 
+-- Opt in to exactly one application chord. The compositor also passes it
+-- to the focused client. Never bind Backspace alone or poll typed keys.
+local backWord
+function control.setBackWord(enabled)
+  if backWord and tostring(backWord) == "HL.Keybind(expired)" then backWord = nil end
+  if not backWord and enabled then
+    backWord = bind("CTRL + BACKSPACE", hl.dsp.event("shortcut-cue:" .. generation .. ":backWord"),
+                    {non_consuming=true, transparent=true})
+  elseif backWord then
+    backWord:set_enabled(enabled)
+  end
+end
+
 local function eligible(keys, opts)
   if type(keys) ~= "string" or type(opts) ~= "table" or
      type(opts.description) ~= "string" or #opts.description > 160 or

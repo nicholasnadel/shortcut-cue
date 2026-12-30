@@ -94,3 +94,26 @@ start()
 for _ = 1,900 do if clock.active then clock.tick() end end
 assert(not clock.active and events[#events]:match(":guide:0$"))
 print("Stale hold timeout OK")
+
+local observer, installs = nil, 0
+hl.bind = function(k, action, opts)
+    if k == "CTRL + BACKSPACE" then
+        installs = installs + 1
+        assert(opts.non_consuming and opts.transparent and not opts.ignore_mods and not opts.locked)
+        assert(action:match("^shortcut%-cue:%x+:backWord$"))
+        observer = {active=true, set_enabled=function(self, value) self.active = value end}
+        return observer
+    end
+    return bind(k,action,opts)
+end
+dofile("bridge.lua")()
+shortcut_cue.setBackWord(false)
+assert(installs == 0)
+shortcut_cue.setBackWord(true)
+shortcut_cue.setBackWord(true)
+assert(installs == 1 and observer.active)
+shortcut_cue.setBackWord(false)
+assert(not observer.active)
+shortcut_cue.setBackWord(true)
+assert(observer.active and installs == 1)
+print("Optional Ctrl + Backspace observer OK")

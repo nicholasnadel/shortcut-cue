@@ -89,6 +89,7 @@ function guide(groups,mask) {
 function preferences(raw) {
     return {
         guide: raw?.guide !== false,
+        backWord: raw?.backWord === true,
         toasts: raw?.toasts !== false,
         duration: [450,740,1400].includes(raw?.duration) ? raw.duration : 740
     }

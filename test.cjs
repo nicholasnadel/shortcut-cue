@@ -1,5 +1,5 @@
 const vm = require("node:vm"), assert = require("node:assert/strict")
-const parse = vm.runInNewContext(require("node:fs").readFileSync("ui-0.3.0/Cue.js","utf8")+"\nparse")
+const parse = vm.runInNewContext(require("node:fs").readFileSync("ui-0.3.1/Cue.js","utf8")+"\nparse")
 const map = parse("a123\nSUPER + SHIFT + code:19|Move window to workspace 10\nSUPER + RIGHT|Focus on right window\nA|Ignore\nSUPER + F|<img src='test'>")
 assert.equal(Object.keys(map).length,3)
 assert.equal(map["shortcut-cue:a123:1"].keys.join(" "),"Super Shift 0")
@@ -8,7 +8,7 @@ assert.equal(map["shortcut-cue:a123:4"].label,"<img src='test'>")
 assert.equal(Object.keys(parse("invalid\nSUPER + X|test")).length,0)
 assert.equal(Object.keys(parse("1".repeat(300000))).length,0)
 console.log("Cue formatting OK")
-const api = vm.runInNewContext(require("node:fs").readFileSync("ui-0.3.0/Cue.js","utf8")+"\n({indexByModifiers,guide})")
+const api = vm.runInNewContext(require("node:fs").readFileSync("ui-0.3.1/Cue.js","utf8")+"\n({indexByModifiers,guide})")
 const data = parse("abcd\n"+Array.from({length:10},(_,i)=> "SUPER + code:"+(10+i)+"|Switch to workspace "+(i+1)).join("\n")+"\nSUPER + K|Keybindings\nSHIFT + SUPER + C|Calendar\nSUPER + ALT + CTRL + UP|Increase value")
 const groups = api.indexByModifiers(data)
 const base = api.guide(groups,1)
@@ -23,15 +23,18 @@ assert.equal(api.guide(groups,1).rows.length,10)
 console.log("Guide filtering and grouping OK")
 assert.equal(parse("a1\nSUPER + SHIFT + code:201|Example")["shortcut-cue:a1:1"].keys[2],"Copilot")
 const fs = require("node:fs")
-const prefs = vm.runInNewContext(fs.readFileSync("ui-0.3.0/Cue.js","utf8")+"\npreferences")
+const prefs = vm.runInNewContext(fs.readFileSync("ui-0.3.1/Cue.js","utf8")+"\npreferences")
 for (const guide of [true,false]) for (const toasts of [true,false]) for (const duration of [450,740,1400]) {
-    const p = {guide,toasts,duration}
+    const p = {guide,toasts,duration,backWord:false}
     assert.deepEqual(JSON.parse(JSON.stringify(prefs(p))),p)
 }
 assert.equal(prefs({guide:"false",duration:-4}).duration,740)
 assert.equal(prefs(null).toasts,true)
+assert.equal(prefs(null).backWord,false)
+assert.equal(prefs({backWord:"true"}).backWord,false)
+assert.equal(prefs({backWord:true}).backWord,true)
 for (const file of ["ShortcutCue","CueWidget","Practice"]) {
-    const qml = fs.readFileSync("ui-0.3.0/"+file+".qml","utf8")
+    const qml = fs.readFileSync("ui-0.3.1/"+file+".qml","utf8")
     for (const block of qml.split(/\bText\s*\{/).slice(1)) assert.match(block,/textFormat: Text\.PlainText/)
 }
 console.log("Settings and plain text checks OK")

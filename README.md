@@ -68,6 +68,14 @@ Preferences are saved in `~/.config/omarchy/shortcut-cue.json`.
 
 ![Settings in the light theme](screenshots/settings.png)
 
+**Hint for Ctrl + Backspace in apps** is off by default. Turn it on with
+toasts enabled to see “Delete the previous word” outside the practice window.
+This is the usual meaning in text fields. Apps can handle it differently.
+A non-consuming binding observes only that combination and lets it through
+to the app. It does not read text or check what was deleted. The binding
+sends a shortcut event even when a password field has focus. Turn it off
+if you prefer to keep editing shortcuts private.
+
 **Try keys** opens a focused practice window for Backspace, Delete, arrows,
 Home, End, Page Up and Page Down, including common Ctrl combinations. Press
 **Esc** to close it. Try **Fn + an arrow** to see what the keyboard sends.
@@ -89,6 +97,7 @@ Run `omarchy-shell shortcut-cue` followed by one of these commands.
 | `pause` / `resume` | Temporarily suspend or resume feedback until the service reloads |
 | `previewGuide` / `preview` | Preview the enabled guide or the Super + F toast, if bound |
 | `tryKeys` | Open the practice window |
+| `backWord true` / `backWord false` | Enable or disable the optional Ctrl + Backspace hint |
 | `status` | Check the binding count, settings and current state |
 
 ## Scope and privacy

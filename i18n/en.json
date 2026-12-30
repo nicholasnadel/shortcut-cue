@@ -4,6 +4,7 @@
   "empty": "No shortcuts for this combination",
   "guide": "Hold Super for the guide",
   "toasts": "Show a toast after shortcuts",
+  "editToast": "Hint for Ctrl + Backspace in apps",
   "short": "Short",
   "normal": "Normal",
   "long": "Long",

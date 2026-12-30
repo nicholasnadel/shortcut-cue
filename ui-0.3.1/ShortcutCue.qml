@@ -26,12 +26,12 @@ Item {
         blockWrites: true
         onSaveFailed: root.saveFailed = true
     }
-    function configure(guide, toasts, duration) {
-        const changedGuide = guide !== guideEnabled
-        prefs = Cue.preferences({guide, toasts, duration})
+    function configure(guide, toasts, duration, backWord = prefs.backWord) {
+        const refreshNeeded = guide !== guideEnabled || (toasts && backWord) !== (prefs.toasts && prefs.backWord)
+        prefs = Cue.preferences({guide, toasts, duration, backWord})
         saveFailed = false
         settings.setText(JSON.stringify(prefs) + "\n")
-        if (changedGuide) refresh()
+        if (refreshNeeded) refresh()
         else if (!toasts) { hold.stop(); fade.stop(); current = null }
     }
     function tryKeys() {
@@ -46,6 +46,7 @@ Item {
         onVisibleChanged: if (visible) root.clear()
     }
     property string guidePrefix: ""
+    property string editToken: ""
     property int guideMask: 0
     readonly property var groups: Cue.indexByModifiers(catalog)
     readonly property var match: Cue.guide(groups,guideMask)
@@ -82,12 +83,15 @@ Item {
     function refresh() {
         catalog = {}
         guidePrefix = ""
+        editToken = ""
         clear()
         if (reader.running) { refreshPending = true; return }
         refreshPending = false
-        reader.command = ["hyprctl", "repl", paused
-            ? "if shortcut_cue then shortcut_cue.enabled=false end return ''"
-            : "if not shortcut_cue then return '' end shortcut_cue.enabled=true shortcut_cue.guide=" + (guideEnabled ? "true" : "false") + " return shortcut_cue.catalog or ''"]
+        const watch = !paused && prefs.toasts && prefs.backWord
+        const setup = "local c=shortcut_cue if not c then return '' end " +
+            "c.enabled=" + (!paused) + " c.guide=" + guideEnabled +
+            " if c.setBackWord then c.setBackWord(" + watch + ") end "
+        reader.command = ["hyprctl", "repl", setup + (paused ? "return ''" : "return c.catalog or ''")]
         reader.running = true
     }
     Process {
@@ -97,6 +101,8 @@ Item {
             if (root.refreshPending) { root.refresh(); return }
             const generation = records.text.match(/^([a-f0-9]+)\n/)
             root.guidePrefix = generation && code === 0 ? "shortcut-cue:" + generation[1] + ":guide:" : ""
+            root.editToken = generation && code === 0 && root.prefs.backWord && root.prefs.toasts
+                ? "shortcut-cue:" + generation[1] + ":backWord" : ""
             root.catalog = code === 0 && !root.paused ? Cue.parse(records.text) : {}
             root.bridgeReady = Object.keys(root.catalog).length > 0
         }
@@ -136,7 +142,9 @@ Item {
         function onRawEvent(event) {
             if (event.name === "custom") {
                 const token = event.data
-                if (root.guidePrefix && token.startsWith(root.guidePrefix)) {
+                if (root.editToken && token === root.editToken) {
+                    root.present({keys:["Ctrl","Backspace"], label:strings.t("backWord"), side:"bottom"})
+                } else if (root.guidePrefix && token.startsWith(root.guidePrefix)) {
                     const mask = token.slice(root.guidePrefix.length)
                     if (/^(0|1|3|5|7|9|11|13|15)$/.test(mask)) root.showGuide(Number(mask))
                 } else if (token.startsWith("shortcut-cue:")) root.present(root.catalog[token])
@@ -180,13 +188,16 @@ Item {
             return JSON.stringify({bindings:Object.keys(root.catalog).length, paused:root.paused,
                 blocked:root.blocked, visible:panel.visible, guideEnabled:root.guideEnabled,
                 guideVisible:guide.visible, toasts:root.prefs.toasts, duration:root.prefs.duration,
-                practice:practice.visible, saveFailed:root.saveFailed})
+                backWord:root.prefs.backWord, practice:practice.visible, saveFailed:root.saveFailed})
         }
         function pause(): void { root.paused = true; root.refresh() }
         function resume(): void { root.paused = false; root.refresh() }
         function labels(): void { root.configure(false,true,root.prefs.duration) }
         function both(): void { root.configure(true,true,root.prefs.duration) }
         function guideOnly(): void { root.configure(true,false,root.prefs.duration) }
+        function backWord(enabled: bool): void {
+            root.configure(root.prefs.guide,root.prefs.toasts,root.prefs.duration,enabled)
+        }
         function tryKeys(): void { root.tryKeys() }
         function previewGuide(): void { root.showGuide(1); expiry.restart(); demo.restart() }
         function preview(): void {
