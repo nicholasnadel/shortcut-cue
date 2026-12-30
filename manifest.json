@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.nicholasnadel.shortcut-cue",
+  "name": "Shortcut Cue",
+  "version": "0.3.0",
+  "author": "nicholasnadel",
+  "license": "MIT",
+  "description": "Hold Super to discover shortcuts. Show optional action labels and try navigation keys in a practice window. Requires a Hyprland Lua bridge.",
+  "kinds": ["service", "bar-widget"],
+  "entryPoints": { "service": "ui-0.3.0/ShortcutCue.qml", "barWidget": "ui-0.3.0/CueWidget.qml" },
+  "barWidget": {
+    "displayName": "Shortcut Cue",
+    "category": "System",
+    "description": "Configure shortcut hints and try editing keys.",
+    "aliases": ["keyboard", "shortcuts", "guide"],
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
