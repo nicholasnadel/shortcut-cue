@@ -66,7 +66,7 @@ independently. Choose Short (450 ms), Normal (740 ms) or Long (1.4 s) for
 the time a toast stays up before fading. Both features start enabled.
 Preferences are saved in `~/.config/omarchy/shortcut-cue.json`.
 
-![Settings in the light theme](screenshots/settings.png)
+![Shortcut Cue settings with the optional Ctrl + Backspace hint enabled](screenshots/settings.png)
 
 **Hint for Ctrl + Backspace in apps** is off by default. Turn it on with
 toasts enabled to see “Delete the previous word” outside the practice window.
